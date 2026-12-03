@@ -1,2 +1,16 @@
-# Grainissue
-photography blog
+# GRAIN ISSUE
+
+필름 사진과 글을 올리는 개인 블로그입니다. GitHub Pages로 호스팅됩니다.
+
+## 글·사진 올리는 법
+
+- Spark에게 사진과 글을 보내면 게시합니다.
+- 사진 파일은 `photos/` 폴더에 원본 그대로 저장되고, 목록과 본문 정보는 `data.js`에 기록됩니다.
+- 글은 `posts/` 폴더에 페이지가 하나씩 생깁니다.
+
+## 구조
+
+- `index.html` — 메인 (사진 그리드 + 글 목록)
+- `data.js` — 사진·글 목록 데이터
+- `photos/` — 사진 원본
+- `posts/` — 글 페이지

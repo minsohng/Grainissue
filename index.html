@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRAIN ISSUE — Film Photography by Min Sohng</title>
+<meta name="description" content="필름으로 찍은 사진과 짧은 기록을 모아두는 개인 블로그. GRAIN ISSUE, film photography by Min Sohng.">
+<meta property="og:title" content="GRAIN ISSUE">
+<meta property="og:description" content="필름으로 찍은 사진과 짧은 기록을 모아두는 개인 블로그.">
+<meta property="og:type" content="website">
+<meta name="robots" content="index, follow">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Blog","name":"GRAIN ISSUE","description":"Film photography blog by Min Sohng","author":{"@type":"Person","name":"Min Sohng"}}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #fff; color: #111; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px 64px; }
+  header { padding: 44px 0 8px; text-align: center; }
+  header h1 { font-size: 26px; font-weight: 700; letter-spacing: 0.35em; text-indent: 0.35em; }
+  header p { margin-top: 8px; font-size: 12.5px; color: #888; letter-spacing: 0.08em; }
+  nav { display: flex; justify-content: center; gap: 26px; padding: 20px 0 6px; font-size: 13px; letter-spacing: 0.12em; }
+  nav a { color: #111; text-decoration: none; }
+  nav a.dim { color: #aaa; }
+  .rule { border: none; border-top: 1px solid #eee; margin: 14px 0 22px; }
+  .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 26px; }
+  .tag { font-size: 12px; padding: 5px 13px; border: 1px solid #ddd; border-radius: 999px; background: #fff; color: #555; cursor: pointer; }
+  .tag.on { background: #111; color: #fff; border-color: #111; }
+  .grid { columns: 3; column-gap: 14px; }
+  .ph { break-inside: avoid; margin-bottom: 14px; cursor: zoom-in; }
+  .ph img { width: 100%; display: block; }
+  .ph figcaption { padding: 7px 2px 0; font-size: 11.5px; color: #999; letter-spacing: 0.03em; }
+  .empty { text-align: center; color: #bbb; font-size: 13px; padding: 30px 0 6px; }
+  .journal { margin-top: 56px; }
+  .journal h2 { font-size: 13px; letter-spacing: 0.25em; text-align: center; margin-bottom: 6px; }
+  .post { max-width: 640px; margin: 30px auto 0; }
+  .post a { color: inherit; text-decoration: none; }
+  .post .date { font-size: 11.5px; color: #aaa; letter-spacing: 0.1em; }
+  .post h3 { font-size: 19px; font-weight: 600; margin: 6px 0 8px; }
+  .post p { font-size: 14px; line-height: 1.75; color: #444; }
+  .post .ptags { margin-top: 10px; font-size: 12px; color: #999; }
+  footer { margin-top: 64px; text-align: center; font-size: 11.5px; color: #bbb; letter-spacing: 0.08em; }
+  .lb { position: fixed; inset: 0; background: rgba(10,10,10,0.94); display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 50; padding: 24px; }
+  .lb.open { display: flex; }
+  .lb img { max-width: 100%; max-height: 78vh; }
+  .lb .cap { color: #ddd; font-size: 13px; margin-top: 16px; letter-spacing: 0.04em; text-align: center; line-height: 1.7; }
+  .lb .x { position: absolute; top: 14px; right: 22px; color: #fff; font-size: 28px; cursor: pointer; line-height: 1; background: none; border: none; }
+  @media (max-width: 640px) {
+    .grid { columns: 2; }
+    header h1 { font-size: 20px; }
+    header { padding-top: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>GRAIN ISSUE</h1>
+    <p>FILM PHOTOGRAPHY BY MIN SOHNG</p>
+  </header>
+  <nav>
+    <a href="#">PHOTOS</a>
+    <a href="#journal" class="dim">JOURNAL</a>
+  </nav>
+  <hr class="rule">
+  <div class="tags" id="tags"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">아직 올라온 사진이 없습니다.</div>
+
+  <section class="journal" id="journal">
+    <hr class="rule">
+    <h2>JOURNAL</h2>
+    <div id="posts"></div>
+  </section>
+  <footer>© 2026 GRAIN ISSUE</footer>
+</div>
+
+<div class="lb" id="lb">
+  <button class="x" id="lbx" aria-label="close">×</button>
+  <img id="lbimg" alt="">
+  <div class="cap" id="lbcap"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+  var DATA = window.BLOG_DATA || { photos: [], posts: [] };
+  var cur = "all";
+  var tagsEl = document.getElementById("tags");
+  var gridEl = document.getElementById("grid");
+
+  function allTags() {
+    var set = {};
+    DATA.photos.forEach(function (p) { (p.tags || []).forEach(function (t) { set[t] = 1; }); });
+    return ["all"].concat(Object.keys(set).sort());
+  }
+  function renderTags() {
+    tagsEl.innerHTML = "";
+    allTags().forEach(function (t) {
+      var b = document.createElement("button");
+      b.className = "tag" + (t === cur ? " on" : "");
+      b.textContent = t === "all" ? "All" : "#" + t;
+      b.onclick = function () { cur = t; renderTags(); renderGrid(); };
+      tagsEl.appendChild(b);
+    });
+  }
+  function renderGrid() {
+    gridEl.innerHTML = "";
+    var list = DATA.photos.filter(function (p) { return cur === "all" || (p.tags || []).indexOf(cur) >= 0; });
+    document.getElementById("empty").style.display = list.length ? "none" : "block";
+    list.forEach(function (p) {
+      var f = document.createElement("figure");
+      f.className = "ph";
+      var img = document.createElement("img");
+      img.src = p.file;
+      img.alt = p.cap || "";
+      img.loading = "lazy";
+      var c = document.createElement("figcaption");
+      c.textContent = (p.cap || "") + ((p.tags && p.tags.length) ? "  ·  " + p.tags.map(function (t) { return "#" + t; }).join(" ") : "");
+      f.appendChild(img); f.appendChild(c);
+      f.onclick = function () { openLb(p); };
+      gridEl.appendChild(f);
+    });
+  }
+  var lb = document.getElementById("lb");
+  function openLb(p) {
+    document.getElementById("lbimg").src = p.file;
+    document.getElementById("lbcap").innerHTML = (p.cap || "") + "<br>" + (p.tags || []).map(function (t) { return "#" + t; }).join(" ");
+    lb.classList.add("open");
+  }
+  document.getElementById("lbx").onclick = function () { lb.classList.remove("open"); };
+  lb.addEventListener("click", function (e) { if (e.target === lb) lb.classList.remove("open"); });
+
+  var postsEl = document.getElementById("posts");
+  DATA.posts.forEach(function (post) {
+    var a = document.createElement("article");
+    a.className = "post";
+    a.innerHTML = "<div class='date'></div><h3><a></a></h3><p></p><div class='ptags'></div>";
+    a.querySelector(".date").textContent = post.date || "";
+    var link = a.querySelector("h3 a");
+    link.textContent = post.title || "";
+    link.href = post.slug || "#";
+    a.querySelector("p").textContent = post.excerpt || "";
+    a.querySelector(".ptags").textContent = (post.tags || []).map(function (t) { return "#" + t; }).join(" ");
+    postsEl.appendChild(a);
+  });
+
+  renderTags(); renderGrid();
+</script>
+</body>
+</html>

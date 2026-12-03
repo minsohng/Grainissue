@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://minsohng.github.io/Grainissue/sitemap.xml
