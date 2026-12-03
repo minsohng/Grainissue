@@ -3,7 +3,13 @@
 // 사진 원본은 Cloudinary에 저장하고, 여기에는 Cloudinary 주소만 기록한다.
 // post:  { slug: "posts/파일명.html", title: "제목", date: "2026. 12. 03", excerpt: "요약", tags: ["태그"] }
 window.BLOG_DATA = {
-  photos: [],
+  photos: [
+    {
+      file: "https://res.cloudinary.com/go83epgp/image/upload/v1796340527/grainissue/l1002332.jpg",
+      cap: "LEICA M11-P",
+      tags: ["cat", "greece"]
+    }
+  ],
   posts: [
     {
       slug: "posts/welcome.html",
