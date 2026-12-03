@@ -1,5 +1,6 @@
 // GRAIN ISSUE data — photos and posts are added here when published.
-// photo: { file: "photos/파일명.jpg", cap: "카메라 · 필름", tags: ["태그"] }
+// photo: { file: "<Cloudinary URL>", cap: "카메라 · 필름", tags: ["태그"] }
+// 사진 원본은 Cloudinary에 저장하고, 여기에는 Cloudinary 주소만 기록한다.
 // post:  { slug: "posts/파일명.html", title: "제목", date: "2026. 12. 03", excerpt: "요약", tags: ["태그"] }
 window.BLOG_DATA = {
   photos: [],
