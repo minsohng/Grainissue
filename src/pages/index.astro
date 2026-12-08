@@ -1,0 +1,103 @@
+---
+import Base from "../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import photos from "../content/photos.json";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const cld = (url: string, w: number) =>
+  url.includes("res.cloudinary.com") && url.includes("/upload/")
+    ? url.replace("/upload/", `/upload/w_${w},q_auto,f_auto/`)
+    : url;
+
+const tagSet = new Set<string>();
+photos.forEach((p) => (p.tags || []).forEach((t) => tagSet.add(t)));
+const allTags = ["all", ...[...tagSet].sort()];
+
+const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const fmt = (d: Date) =>
+  `${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, "0")}. ${String(d.getDate()).padStart(2, "0")}`;
+---
+
+<Base
+  title="GRAIN ISSUE — Film Photography by Min Sohng"
+  description="필름으로 찍은 사진과 짧은 기록을 모아두는 개인 블로그. GRAIN ISSUE, film photography by Min Sohng."
+>
+  <nav>
+    <a href="#">PHOTOS</a>
+    <a href="#journal" class="dim">JOURNAL</a>
+  </nav>
+  <hr class="rule">
+  <div class="tags" id="tags">
+    {allTags.map((t) => (
+      <button class={t === "all" ? "tag on" : "tag"} data-tag={t}>
+        {t === "all" ? "All" : "#" + t}
+      </button>
+    ))}
+  </div>
+  <div class="grid" id="grid">
+    {photos.map((p) => (
+      <figure class="ph" data-tags={(p.tags || []).join(" ")} data-file={p.file} data-cap={p.cap || ""}>
+        <img src={cld(p.file, 900)} alt={p.cap || ""} loading="lazy" />
+        <figcaption>{p.cap}{(p.tags && p.tags.length) ? "  ·  " + p.tags.map((t) => "#" + t).join(" ") : ""}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="empty" id="empty" style="display:none">아직 올라온 사진이 없습니다.</div>
+
+  <section class="journal" id="journal">
+    <hr class="rule">
+    <h2>JOURNAL</h2>
+    <div id="posts">
+      {posts.map((post) => (
+        <article class="post">
+          <div class="date">{fmt(post.data.date)}</div>
+          <h3><a href={`${base}posts/${post.slug}.html`}>{post.data.title}</a></h3>
+          <p>{post.data.excerpt}</p>
+          <div class="ptags">{post.data.tags.map((t) => "#" + t).join(" ")}</div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <div class="lb" id="lb">
+    <button class="x" id="lbx" aria-label="close">×</button>
+    <img id="lbimg" alt="">
+    <div class="cap" id="lbcap"></div>
+  </div>
+
+  <script is:inline>
+    function cld(url, w) {
+      if (!url || url.indexOf("res.cloudinary.com") < 0 || url.indexOf("/upload/") < 0) return url;
+      return url.replace("/upload/", "/upload/w_" + w + ",q_auto,f_auto/");
+    }
+    var lb = document.getElementById("lb");
+    document.querySelectorAll(".ph").forEach(function (f) {
+      f.addEventListener("click", function () {
+        document.getElementById("lbimg").src = cld(f.dataset.file, 2400);
+        var tags = (f.dataset.tags || "").split(" ").filter(Boolean).map(function (t) { return "#" + t; }).join(" ");
+        document.getElementById("lbcap").innerHTML = (f.dataset.cap || "") + "<br>" + tags;
+        lb.classList.add("open");
+      });
+    });
+    document.getElementById("lbx").onclick = function () { lb.classList.remove("open"); };
+    lb.addEventListener("click", function (e) { if (e.target === lb) lb.classList.remove("open"); });
+
+    var empty = document.getElementById("empty");
+    document.querySelectorAll("#tags .tag").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll("#tags .tag").forEach(function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+        var cur = b.dataset.tag;
+        var n = 0;
+        document.querySelectorAll(".ph").forEach(function (f) {
+          var show = cur === "all" || (f.dataset.tags || "").split(" ").indexOf(cur) >= 0;
+          f.style.display = show ? "" : "none";
+          if (show) n++;
+        });
+        empty.style.display = n ? "none" : "block";
+      });
+    });
+  </script>
+</Base>

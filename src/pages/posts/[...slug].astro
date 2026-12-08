@@ -1,0 +1,32 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts", ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+const d = post.data.date;
+const fmt = `${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, "0")}. ${String(d.getDate()).padStart(2, "0")}`;
+const home = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<Base
+  title={`${post.data.title} — GRAIN ISSUE`}
+  description={post.data.description}
+  ogImage={post.data.cover}
+  ogType="article"
+  narrow={true}
+>
+  <hr class="rule top">
+  <div class="date">{fmt}</div>
+  <h2 class="post-title">{post.data.title}</h2>
+  <div class="body">
+    <Content />
+  </div>
+  <div class="ptags">{post.data.tags.map((t) => "#" + t).join(" ")}</div>
+  <a class="back" href={home}>← 목록으로</a>
+</Base>

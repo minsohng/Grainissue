@@ -1,0 +1,18 @@
+---
+// Cloudinary delivery with the same transforms as the current site:
+// grid uses w_900, this component serves the post body image.
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+const { src, alt, caption } = Astro.props;
+const body = src.includes("res.cloudinary.com")
+  ? src.replace("/upload/", "/upload/w_1600,q_auto,f_auto/")
+  : src;
+---
+
+<figure>
+  <img src={body} alt={alt} loading="lazy" />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
