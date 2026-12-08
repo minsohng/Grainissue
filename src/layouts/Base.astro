@@ -5,9 +5,13 @@ interface Props {
   ogImage?: string;
   ogType?: string;
   narrow?: boolean;
+  jsonLd?: Record<string, unknown>;
 }
-const { title, description, ogImage, ogType = "website", narrow = false } = Astro.props;
+const { title, description, ogImage, ogType = "website", narrow = false, jsonLd } = Astro.props;
 const home = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const defaultOgImage = "https://res.cloudinary.com/go83epgp/image/upload/w_1200,q_auto,f_auto/v1796347529/grainissue/E99B8D9F-C7FF-47E1-8616-7F4BB744A8F8-photo-611DB943-DC6D-47B8-8DBD-7EB59E1989F0.jpg";
+const socialImage = ogImage ?? defaultOgImage;
 ---
 
 <!DOCTYPE html>
@@ -17,10 +21,16 @@ const home = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>
 <meta property="og:type" content={ogType}>
-{ogImage && <meta property="og:image" content={ogImage}>}
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={socialImage}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={title}>
+<meta name="twitter:description" content={description}>
+<meta name="twitter:image" content={socialImage}>
 <meta name="robots" content="index, follow">
 <script type="application/ld+json" set:html={JSON.stringify({
   "@context": "https://schema.org",
@@ -29,7 +39,8 @@ const home = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   description: "Film photography blog by Min Sohng",
   author: { "@type": "Person", name: "Min Sohng" },
 })} />
-<style>
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+<style is:global>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #fff; color: #111; }
   .wrap { margin: 0 auto; padding: 0 20px 64px; }
