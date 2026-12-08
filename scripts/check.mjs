@@ -1,0 +1,135 @@
+// GRAIN ISSUE deploy smoke check.
+// Usage:
+//   node scripts/check.mjs                  -> checks dist/ (runs automatically after every build via postbuild)
+//   node scripts/check.mjs --live <baseUrl> -> checks the live site, e.g. --live https://minsohng.github.io/Grainissue
+// Exits non-zero if any check fails.
+//
+// The layout bug of 2026-12-08 (Astro scoped styles in Base.astro never reached
+// page components, so nav/grid rendered unstyled) is caught by check 2:
+// core selectors must have at least one rule that is NOT scoped with [data-astro-cid].
+
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const liveIdx = process.argv.indexOf('--live');
+const liveBase = liveIdx >= 0 ? process.argv[liveIdx + 1].replace(/\/$/, '') : null;
+
+const failures = [];
+const ok = (cond, label) => {
+  console.log(`${cond ? 'PASS' : 'FAIL'}  ${label}`);
+  if (!cond) failures.push(label);
+};
+
+async function getPage(rel) {
+  if (liveBase) {
+    const res = await fetch(`${liveBase}/${rel}`);
+    return { status: res.status, body: res.ok ? await res.text() : '' };
+  }
+  const p = join(root, 'dist', rel);
+  return existsSync(p)
+    ? { status: 200, body: readFileSync(p, 'utf8') }
+    : { status: 404, body: '' };
+}
+
+async function getAsset(urlPath) {
+  if (liveBase) {
+    const origin = new URL(liveBase).origin;
+    const res = await fetch(origin + urlPath);
+    return { status: res.status, body: res.ok ? await res.text() : '' };
+  }
+  const rel = urlPath.replace(/^\/Grainissue\//, '');
+  const p = join(root, 'dist', rel);
+  return existsSync(p)
+    ? { status: 200, body: readFileSync(p, 'utf8') }
+    : { status: 404, body: '' };
+}
+
+function collectCss(html) {
+  let css = '';
+  for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) css += m[1] + '\n';
+  return css;
+}
+
+async function collectLinkedCss(html) {
+  let css = '';
+  for (const m of html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g)) {
+    const a = await getAsset(m[1]);
+    ok(a.status === 200, `stylesheet loads: ${m[1]}`);
+    css += a.body + '\n';
+  }
+  return css;
+}
+
+// Rules whose selector text mentions the given core selector.
+function rulesFor(css, selector) {
+  const out = [];
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sels = m[1].split(',').map((s) => s.trim());
+    if (sels.some((s) => s === selector || s.startsWith(selector + ' ') || s.startsWith(selector + '.') || s.startsWith(selector + ':'))) {
+      out.push({ selectorText: m[1], body: m[2] });
+    }
+  }
+  return out;
+}
+
+const CORE = [
+  ['nav', 'display:flex'],
+  ['.grid', 'column'],
+  ['.ph img', 'width:100%'],
+  ['header h1', 'letter-spacing'],
+  ['.tag', 'border-radius'],
+];
+
+async function checkPage(rel, label) {
+  const page = await getPage(rel);
+  ok(page.status === 200, `${label} responds 200 (${rel})`);
+  if (page.status !== 200) return '';
+  return page.body;
+}
+
+const photos = JSON.parse(readFileSync(join(root, 'src/content/photos.json'), 'utf8'));
+
+// --- Home page ---
+const home = await checkPage('index.html', 'home');
+if (home) {
+  const css = collectCss(home) + (await collectLinkedCss(home));
+  for (const [sel, needle] of CORE) {
+    const rules = rulesFor(css, sel);
+    const unscoped = rules.filter((r) => !r.selectorText.includes('[data-astro-cid'));
+    ok(unscoped.length > 0, `${sel} has an unscoped (global) rule`);
+    if (unscoped.length > 0) {
+      ok(
+        unscoped.some((r) => r.body.replace(/\s/g, '').includes(needle)),
+        `${sel} rule includes ${needle}`
+      );
+    }
+  }
+  const figures = (home.match(/class="ph"/g) || []).length;
+  ok(figures === photos.length, `home shows all ${photos.length} photos (found ${figures})`);
+  const posts = (home.match(/class="post"/g) || []).length;
+  ok(posts >= 1, `home lists journal posts (found ${posts})`);
+}
+
+// --- Post pages ---
+const postsDir = join(root, 'src/content/posts');
+const slugs = readdirSync(postsDir)
+  .filter((f) => f.endsWith('.mdx'))
+  .map((f) => f.replace(/\.mdx$/, ''));
+for (const slug of slugs) {
+  const body = await checkPage(`posts/${slug}.html`, `post ${slug}`);
+  if (body) {
+    ok(body.includes('post-title') || body.includes('<article'), `post ${slug} has article markup`);
+  }
+}
+
+// --- Sitemap ---
+const sm = await getPage('sitemap-index.xml');
+ok(sm.status === 200 && sm.body.includes('sitemap-0.xml'), 'sitemap-index.xml present and lists sitemap-0.xml');
+
+if (failures.length) {
+  console.error(`\n${failures.length} check(s) FAILED`);
+  process.exit(1);
+}
+console.log(`\nAll checks passed (${liveBase ? 'live: ' + liveBase : 'dist'})`);
