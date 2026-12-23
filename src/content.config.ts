@@ -13,6 +13,7 @@ const posts = defineCollection({
     film: z.string().optional(),
     tags: z.array(z.string()).default([]),
     cover: z.string().url().optional(),
+    coverCaption: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

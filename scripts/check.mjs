@@ -55,6 +55,7 @@ function collectCss(html) {
 async function collectLinkedCss(html) {
   let css = '';
   for (const m of html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g)) {
+    if (/^https?:\/\//.test(m[1])) continue; // external CDN (fonts) is not a deploy artifact
     const a = await getAsset(m[1]);
     ok(a.status === 200, `stylesheet loads: ${m[1]}`);
     css += a.body + '\n';
@@ -120,7 +121,11 @@ const slugs = readdirSync(postsDir)
 for (const slug of slugs) {
   const body = await checkPage(`posts/${slug}.html`, `post ${slug}`);
   if (body) {
-    ok(body.includes('post-title') || body.includes('<article'), `post ${slug} has article markup`);
+    ok(body.includes('class="article-title"'), `post ${slug} has article title header`);
+    ok(body.includes('class="article-body"'), `post ${slug} has article body column`);
+    const css = collectCss(body) + (await collectLinkedCss(body));
+    const titleRules = rulesFor(css, '.article-title').filter((r) => !r.selectorText.includes('[data-astro-cid'));
+    ok(titleRules.length > 0, `post ${slug} article styles are global (unscoped)`);
   }
 }
 

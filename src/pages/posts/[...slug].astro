@@ -11,7 +11,28 @@ const { post } = Astro.props;
 const { Content } = await post.render();
 const d = post.data.date;
 const fmt = `${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, "0")}. ${String(d.getDate()).padStart(2, "0")}`;
+const issue = `${d.getFullYear()} / ${String(d.getMonth() + 1).padStart(2, "0")}`;
 const home = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const category = post.data.tags[0];
+const gear = [post.data.camera, post.data.film].filter(Boolean).join(" · ");
+const heroSrc = post.data.cover
+  ? post.data.cover.includes("res.cloudinary.com")
+    ? post.data.cover.replace("/upload/", "/upload/w_2400,q_auto,f_auto/")
+    : post.data.cover
+  : undefined;
+const blogPosting = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: d.toISOString().slice(0, 10),
+  url: pageUrl,
+  mainEntityOfPage: pageUrl,
+  ...(post.data.cover ? { image: post.data.cover } : {}),
+  author: { "@type": "Person", name: "Min Sohng" },
+  publisher: { "@type": "Person", name: "Min Sohng" },
+};
 ---
 
 <Base
@@ -19,14 +40,38 @@ const home = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   description={post.data.description}
   ogImage={post.data.cover}
   ogType="article"
-  narrow={true}
+  article={true}
+  jsonLd={blogPosting}
 >
-  <hr class="rule top">
-  <div class="date">{fmt}</div>
-  <h2 class="post-title">{post.data.title}</h2>
-  <div class="body">
-    <Content />
-  </div>
-  <div class="ptags">{post.data.tags.map((t) => "#" + t).join(" ")}</div>
-  <a class="back" href={home}>← 목록으로</a>
+  <article>
+    <div class="article-header">
+      <a class="article-back" href={home}>← Journal</a>
+      <div class="article-meta">
+        {category && <span class="article-tag">{category}</span>}
+        {category && <span class="dot"></span>}
+        <span class="article-tag">{issue}</span>
+      </div>
+      <h1 class="article-title">{post.data.title}</h1>
+      <p class="article-subtitle">{post.data.excerpt}</p>
+      <div class="article-author">
+        <span class="author-name">Min Sohng</span>
+        <span class="dot"></span>
+        <span>{fmt}</span>
+      </div>
+    </div>
+    {heroSrc && (
+      <figure class="article-hero">
+        <img src={heroSrc} alt={post.data.title} fetchpriority="high" />
+        {post.data.coverCaption && <figcaption>{post.data.coverCaption}</figcaption>}
+      </figure>
+    )}
+    <div class="article-body">
+      <Content />
+    </div>
+    <div class="article-end">
+      <div class="row"><span class="role">글 · 사진</span><span><strong>Min Sohng</strong></span></div>
+      {gear && <div class="row"><span class="role">카메라 · 필름</span><span>{gear}</span></div>}
+      <div class="ptags">{post.data.tags.map((t) => "#" + t).join(" ")}</div>
+    </div>
+  </article>
 </Base>
