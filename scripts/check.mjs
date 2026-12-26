@@ -90,7 +90,7 @@ async function checkPage(rel, label) {
   return page.body;
 }
 
-const photos = JSON.parse(readFileSync(join(root, 'src/content/photos.json'), 'utf8'));
+const photos = JSON.parse(readFileSync(join(root, 'src/content/photos.json'), 'utf8')).photos;
 
 // --- Home page ---
 const home = await checkPage('index.html', 'home');
@@ -132,6 +132,12 @@ for (const slug of slugs) {
 // --- Sitemap ---
 const sm = await getPage('sitemap-index.xml');
 ok(sm.status === 200 && sm.body.includes('sitemap-0.xml'), 'sitemap-index.xml present and lists sitemap-0.xml');
+
+// --- Admin panel ---
+const adm = await getPage('admin/index.html');
+ok(adm.status === 200 && adm.body.includes('sveltia-cms'), 'admin page present and loads the CMS');
+const admCfg = await getPage('admin/config.yml');
+ok(admCfg.status === 200 && admCfg.body.includes('minsohng/Grainissue'), 'admin config present and points at the repo');
 
 if (failures.length) {
   console.error(`\n${failures.length} check(s) FAILED`);

@@ -1,7 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import { getCollection } from "astro:content";
-import photos from "../content/photos.json";
+import photosData from "../content/photos.json";
+
+const photos = photosData.photos;
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const cld = (url: string, w: number) =>
