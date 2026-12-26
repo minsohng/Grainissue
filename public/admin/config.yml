@@ -11,8 +11,11 @@ backend:
 site_url: https://minsohng.github.io/Grainissue
 display_url: https://minsohng.github.io/Grainissue
 
-# No media_folder on purpose: photos live on Cloudinary, never in this repo.
-# Image fields below take a Cloudinary delivery URL as text for now.
+# Sveltia requires media_folder to be defined, so a folder is declared here.
+# Photos still live on Cloudinary: every image field below is a plain URL
+# text field (no image widget), so this folder is never used by the panel.
+media_folder: src/assets/uploads
+public_folder: /assets/uploads
 
 collections:
   - name: posts
