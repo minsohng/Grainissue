@@ -57,7 +57,7 @@ const fmt = (d: Date) =>
           <div class="date">{fmt(post.data.date)}</div>
           <h3><a href={`${base}posts/${post.slug}.html`}>{post.data.title}</a></h3>
           <p>{post.data.excerpt}</p>
-          <div class="ptags">{post.data.tags.map((t) => "#" + t).join(" ")}</div>
+          <div class="ptags">{post.data.tags.map((t) => <a href={`${base}tags/${t}.html`}>#{t}</a>)}</div>
         </article>
       ))}
     </div>

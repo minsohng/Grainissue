@@ -129,6 +129,28 @@ for (const slug of slugs) {
   }
 }
 
+// --- Tag pages ---
+// Tags come from post frontmatter; parse them cheaply from the MDX sources.
+const tagSet = new Set();
+for (const slug of slugs) {
+  const src = readFileSync(join(postsDir, `${slug}.mdx`), 'utf8');
+  const m = src.match(/^tags:\s*\[([^\]]*)\]/m);
+  if (m) m[1].split(',').forEach((t) => tagSet.add(t.trim().replace(/^["']|["']$/g, '')));
+}
+for (const tag of tagSet) {
+  if (!tag) continue;
+  const body = await checkPage(`tags/${tag}.html`, `tag ${tag}`);
+  if (body) {
+    ok(body.includes('class="tag-list"'), `tag ${tag} page lists its posts`);
+  }
+}
+for (const slug of slugs) {
+  const page = await getPage(`posts/${slug}.html`);
+  if (page.status === 200 && tagSet.size > 0) {
+    ok(page.body.includes('/tags/'), `post ${slug} links to tag pages`);
+  }
+}
+
 // --- Sitemap ---
 const sm = await getPage('sitemap-index.xml');
 ok(sm.status === 200 && sm.body.includes('sitemap-0.xml'), 'sitemap-index.xml present and lists sitemap-0.xml');
@@ -138,6 +160,7 @@ const adm = await getPage('admin/index.html');
 ok(adm.status === 200 && adm.body.includes('sveltia-cms'), 'admin page present and loads the CMS');
 const admCfg = await getPage('admin/config.yml');
 ok(admCfg.status === 200 && admCfg.body.includes('minsohng/Grainissue'), 'admin config present and points at the repo');
+ok(admCfg.body.includes('cloudinary') && admCfg.body.includes('go83epgp'), 'admin config wires the Cloudinary media library');
 
 if (failures.length) {
   console.error(`\n${failures.length} check(s) FAILED`);

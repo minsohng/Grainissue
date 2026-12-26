@@ -12,10 +12,21 @@ site_url: https://minsohng.github.io/Grainissue
 display_url: https://minsohng.github.io/Grainissue
 
 # Sveltia requires media_folder to be defined, so a folder is declared here.
-# Photos still live on Cloudinary: every image field below is a plain URL
-# text field (no image widget), so this folder is never used by the panel.
+# Photos live on Cloudinary: image fields below use the Cloudinary media
+# library (picker + upload), and it is the default storage so uploads never
+# land in this repo by mistake. The folder above stays unused.
 media_folder: src/assets/uploads
 public_folder: /assets/uploads
+
+# Cloudinary media library for the panel's image picker and uploads.
+# The API key is the public identifier the media library widget ships with in
+# every client-side integration; the API secret is not stored anywhere here.
+media_libraries:
+  cloudinary:
+    config:
+      cloud_name: go83epgp
+      api_key: "221725174365114"
+    default: true
 
 collections:
   - name: posts
@@ -41,7 +52,7 @@ collections:
       - { label: 카메라, name: camera, widget: string, required: false }
       - { label: 필름, name: film, widget: string, required: false }
       - { label: 태그, name: tags, widget: list, default: [] }
-      - { label: 커버 이미지 URL (Cloudinary), name: cover, widget: string, required: false, hint: "Cloudinary에 올린 원본 이미지의 delivery URL" }
+      - { label: 커버 이미지 (Cloudinary), name: cover, widget: image, required: false, hint: "선택 버튼으로 Cloudinary에서 고르거나 새로 올릴 수 있어요" }
       - { label: 커버 캡션, name: coverCaption, widget: string, required: false }
       - { label: 초안 (체크하면 사이트에 안 보임), name: draft, widget: boolean, default: false }
       - { label: 본문, name: body, widget: markdown }
@@ -59,6 +70,6 @@ collections:
             widget: list
             summary: "{{fields.cap}}"
             fields:
-              - { label: 이미지 URL (Cloudinary), name: file, widget: string }
+              - { label: 이미지 (Cloudinary), name: file, widget: image }
               - { label: 캡션 (예 LEICA MP · KODAK PORTRA 400), name: cap, widget: string }
               - { label: 태그, name: tags, widget: list, default: [] }

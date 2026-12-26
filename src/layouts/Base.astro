@@ -92,6 +92,8 @@ const socialImage = ogImage ?? defaultOgImage;
   .article-back:hover { color: #111; }
   .article-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
   .article-tag { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; color: rgba(0,0,0,0.55); text-transform: uppercase; }
+  a.article-tag { text-decoration: none; }
+  a.article-tag:hover { color: #111; text-decoration: underline; text-underline-offset: 3px; }
   .article-meta .dot, .article-author .dot { width: 3px; height: 3px; border-radius: 50%; background: #bbb; flex: none; }
   .article-title { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 24px; word-break: keep-all; }
   .article-subtitle { font-size: 21px; font-weight: 600; color: rgba(0,0,0,0.72); line-height: 1.5; margin-bottom: 24px; word-break: keep-all; }
@@ -108,6 +110,8 @@ const socialImage = ogImage ?? defaultOgImage;
   .article-body figure { margin: 40px -40px; }
   .article-body figure img { width: 100%; height: auto; display: block; }
   .article-body figcaption { text-align: center; font-size: 13px; color: rgba(0,0,0,0.55); margin-top: 12px; line-height: 1.5; }
+  .article-body p:has(> img) { margin-bottom: 40px; }
+  .article-body > p > img, .article-body > img { width: calc(100% + 80px); max-width: none; height: auto; display: block; margin: 40px -40px 0; }
   .article-body blockquote { border-left: 3px solid #111; padding: 8px 0 8px 24px; margin: 32px 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; }
   .article-body blockquote p { font-size: inherit; line-height: inherit; font-weight: inherit; letter-spacing: inherit; margin: 0; }
   .article-body a { color: #111; text-decoration: underline; text-underline-offset: 3px; }
@@ -118,11 +122,25 @@ const socialImage = ogImage ?? defaultOgImage;
   .article-end .role { color: rgba(0,0,0,0.4); flex: none; }
   .article-end strong { color: #111; font-weight: 800; }
   .article-end .ptags { margin-top: 14px; font-size: 12.5px; color: #999; }
+  .ptags a { color: inherit; text-decoration: none; margin-right: 8px; }
+  .ptags a:hover { color: #111; text-decoration: underline; text-underline-offset: 3px; }
+  .post-nav { max-width: 720px; margin: 44px auto 0; display: flex; justify-content: space-between; gap: 24px; }
+  .post-nav a { color: #111; text-decoration: none; max-width: 48%; }
+  .post-nav .pn-label { display: block; font-size: 12px; color: #999; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .post-nav .pn-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
+  .post-nav .next { text-align: right; margin-left: auto; }
+  .tag-list { max-width: 720px; margin: 0 auto; }
+  .tag-post { display: flex; gap: 20px; padding: 22px 0; border-bottom: 1px solid #e5e5e5; text-decoration: none; color: #111; }
+  .tag-post img { width: 160px; height: 110px; object-fit: cover; flex: none; background: #eee; }
+  .tag-post .tp-date { font-size: 12px; color: #999; margin-bottom: 6px; }
+  .tag-post .tp-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .tag-post .tp-excerpt { font-size: 14px; color: rgba(0,0,0,0.6); line-height: 1.55; }
   @media (max-width: 1100px) {
     .article-title { font-size: 36px; }
   }
   @media (max-width: 900px) {
     .article-body figure { margin: 32px 0; }
+    .article-body > p > img, .article-body > img { width: 100%; margin: 32px 0 0; }
   }
   @media (max-width: 640px) {
     .grid { columns: 2; }
@@ -135,6 +153,8 @@ const socialImage = ogImage ?? defaultOgImage;
     .article-body > p:first-of-type { font-size: 18px; }
     .article-body h2 { font-size: 23px; }
     .article-hero { margin-bottom: 40px; }
+    .tag-post img { width: 110px; height: 80px; }
+    .tag-post .tp-title { font-size: 16px; }
   }
 </style>
 </head>

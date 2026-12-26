@@ -3,11 +3,16 @@ import Base from "../../layouts/Base.astro";
 import { getCollection } from "astro:content";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+  const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.date.valueOf() - b.data.date.valueOf()
+  );
+  return posts.map((post, i) => ({
+    params: { slug: post.slug },
+    props: { post, prev: posts[i - 1] ?? null, next: posts[i + 1] ?? null },
+  }));
 }
 
-const { post } = Astro.props;
+const { post, prev, next } = Astro.props;
 const { Content } = await post.render();
 const d = post.data.date;
 const fmt = `${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, "0")}. ${String(d.getDate()).padStart(2, "0")}`;
@@ -47,7 +52,7 @@ const blogPosting = {
     <div class="article-header">
       <a class="article-back" href={home}>← Journal</a>
       <div class="article-meta">
-        {category && <span class="article-tag">{category}</span>}
+        {category && <a class="article-tag" href={`${home}tags/${category}.html`}>{category}</a>}
         {category && <span class="dot"></span>}
         <span class="article-tag">{issue}</span>
       </div>
@@ -71,7 +76,23 @@ const blogPosting = {
     <div class="article-end">
       <div class="row"><span class="role">글 · 사진</span><span><strong>Min Sohng</strong></span></div>
       {gear && <div class="row"><span class="role">카메라 · 필름</span><span>{gear}</span></div>}
-      <div class="ptags">{post.data.tags.map((t) => "#" + t).join(" ")}</div>
+      <div class="ptags">{post.data.tags.map((t) => <a href={`${home}tags/${t}.html`}>#{t}</a>)}</div>
     </div>
+    {(prev || next) && (
+      <nav class="post-nav">
+        {prev && (
+          <a class="prev" href={`${home}posts/${prev.slug}.html`}>
+            <span class="pn-label">← 이전 글</span>
+            <span class="pn-title">{prev.data.title}</span>
+          </a>
+        )}
+        {next && (
+          <a class="next" href={`${home}posts/${next.slug}.html`}>
+            <span class="pn-label">다음 글 →</span>
+            <span class="pn-title">{next.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
   </article>
 </Base>
