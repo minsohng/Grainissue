@@ -76,11 +76,10 @@ function rulesFor(css, selector) {
 }
 
 const CORE = [
-  ['nav', 'display:flex'],
-  ['.grid', 'column'],
-  ['.ph img', 'width:100%'],
+  ['.post-cover img', 'width:100%'],
+  ['.post h3', 'font-size'],
   ['header h1', 'letter-spacing'],
-  ['.tag', 'border-radius'],
+  ['.ptags a', 'text-decoration'],
 ];
 
 async function checkPage(rel, label) {
@@ -90,7 +89,20 @@ async function checkPage(rel, label) {
   return page.body;
 }
 
-const photos = JSON.parse(readFileSync(join(root, 'src/content/photos.json'), 'utf8')).photos;
+// Post sources, scanned once and reused by the home, post and tag checks.
+const postsDir = join(root, 'src/content/posts');
+const slugs = readdirSync(postsDir)
+  .filter((f) => f.endsWith('.mdx'))
+  .map((f) => f.replace(/\.mdx$/, ''));
+const postMeta = {};
+for (const slug of slugs) {
+  const src = readFileSync(join(postsDir, `${slug}.mdx`), 'utf8');
+  postMeta[slug] = {
+    draft: /^draft:\s*true/m.test(src),
+    cover: /^cover:/m.test(src),
+  };
+}
+const published = slugs.filter((s) => !postMeta[s].draft);
 
 // --- Home page ---
 const home = await checkPage('index.html', 'home');
@@ -107,17 +119,15 @@ if (home) {
       );
     }
   }
-  const figures = (home.match(/class="ph"/g) || []).length;
-  ok(figures === photos.length, `home shows all ${photos.length} photos (found ${figures})`);
+  ok(!home.includes('id="grid"'), 'home has no separate Photos grid (removed Dec 27, 2026)');
   const posts = (home.match(/class="post"/g) || []).length;
-  ok(posts >= 1, `home lists journal posts (found ${posts})`);
+  ok(posts === published.length, `home lists all ${published.length} published posts (found ${posts})`);
+  const covers = (home.match(/class="post-cover"/g) || []).length;
+  const withCovers = published.filter((s) => postMeta[s].cover).length;
+  ok(covers === withCovers, `home shows covers for ${withCovers} posts (found ${covers})`);
 }
 
 // --- Post pages ---
-const postsDir = join(root, 'src/content/posts');
-const slugs = readdirSync(postsDir)
-  .filter((f) => f.endsWith('.mdx'))
-  .map((f) => f.replace(/\.mdx$/, ''));
 for (const slug of slugs) {
   const body = await checkPage(`posts/${slug}.html`, `post ${slug}`);
   if (body) {
