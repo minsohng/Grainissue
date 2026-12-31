@@ -115,6 +115,27 @@ const socialImage = ogImage ?? defaultOgImage;
   .post-nav .pn-label { display: block; font-size: 12px; color: #999; letter-spacing: 0.08em; margin-bottom: 6px; }
   .post-nav .pn-title { font-size: 16px; font-weight: 700; line-height: 1.4; }
   .post-nav .next { text-align: right; margin-left: auto; }
+  /* Compact all-posts index at the top of post pages (PostIndex.astro) */
+  .post-index { max-width: 720px; margin: 36px auto 0; border-top: 2px solid #111; border-bottom: 1px solid #e0e0e0; padding: 16px 0 12px; }
+  .pi-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .pi-label { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; color: rgba(0,0,0,0.55); }
+  .pi-count { font-size: 12px; color: #aaa; letter-spacing: 0.06em; }
+  .pi-list { list-style: none; }
+  .pi-item a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 2px; color: #111; text-decoration: none; border-bottom: 1px solid #f0f0f0; }
+  .pi-item:last-child a { border-bottom: none; }
+  .pi-item a:hover .pi-title { text-decoration: underline; text-underline-offset: 3px; }
+  .pi-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; word-break: keep-all; }
+  .pi-item a.is-current .pi-title { font-weight: 800; }
+  .pi-item a.is-current .pi-title::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #111; margin-right: 8px; vertical-align: 2px; }
+  .pi-date { font-size: 12px; color: #aaa; letter-spacing: 0.06em; flex: none; }
+  .pi-item a.is-current .pi-date { color: rgba(0,0,0,0.55); }
+  .pi-pager { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; }
+  .pi-pages { display: flex; gap: 6px; }
+  .pi-btn, .pi-page { font: inherit; font-size: 13px; line-height: 1; background: #fff; border: 1px solid #e0e0e0; color: #555; min-width: 30px; height: 30px; padding: 0 8px; cursor: pointer; }
+  .pi-btn:hover, .pi-page:hover { border-color: #111; color: #111; }
+  .pi-page.is-active { background: #111; color: #fff; border-color: #111; font-weight: 700; }
+  .pi-btn:disabled { opacity: 0.35; cursor: default; }
+  .pi-btn:disabled:hover { border-color: #e0e0e0; color: #555; }
   .tag-list { max-width: 720px; margin: 0 auto; }
   .tag-post { display: flex; gap: 20px; padding: 22px 0; border-bottom: 1px solid #e5e5e5; text-decoration: none; color: #111; }
   .tag-post img { width: 160px; height: 110px; object-fit: cover; flex: none; background: #eee; }
@@ -142,6 +163,8 @@ const socialImage = ogImage ?? defaultOgImage;
     .article-hero { margin-bottom: 40px; }
     .tag-post img { width: 110px; height: 80px; }
     .tag-post .tp-title { font-size: 16px; }
+    .post-index { margin-top: 24px; }
+    .pi-title { font-size: 14px; }
   }
 </style>
 </head>

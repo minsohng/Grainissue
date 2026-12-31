@@ -1,0 +1,110 @@
+---
+// Compact index of all posts, shown at the top of every post page.
+// Server-rendered list (title + date, no covers), 10 per page, with
+// client-side pagination. Starts on the page that contains the post
+// being read, so the current post is always visible.
+export interface PostIndexItem {
+  slug: string;
+  title: string;
+  date: string;
+}
+interface Props {
+  posts: PostIndexItem[];
+  current: string;
+}
+const { posts, current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const PAGE_SIZE = 10;
+const currentIdx = posts.findIndex((p) => p.slug === current);
+const initialPage = currentIdx >= 0 ? Math.floor(currentIdx / PAGE_SIZE) : 0;
+---
+
+<nav
+  class="post-index"
+  aria-label="글 목록"
+  data-post-index
+  data-page-size={PAGE_SIZE}
+  data-initial-page={initialPage}
+>
+  <div class="pi-head">
+    <span class="pi-label">전체 글</span>
+    <span class="pi-count">{posts.length}편</span>
+  </div>
+  <ol class="pi-list">
+    {posts.map((p, i) => (
+      <li class="pi-item" data-pi-item hidden={Math.floor(i / PAGE_SIZE) !== initialPage}>
+        <a
+          href={`${base}posts/${p.slug}.html`}
+          class={p.slug === current ? "is-current" : undefined}
+          aria-current={p.slug === current ? "page" : undefined}
+        >
+          <span class="pi-title">{p.title}</span>
+          <span class="pi-date">{p.date}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  {posts.length > PAGE_SIZE && (
+    <div class="pi-pager" data-pi-pager hidden>
+      <button type="button" class="pi-btn" data-pi-prev aria-label="이전 페이지">←</button>
+      <span class="pi-pages" data-pi-pages></span>
+      <button type="button" class="pi-btn" data-pi-next aria-label="다음 페이지">→</button>
+    </div>
+  )}
+  <noscript>
+    <style>
+      .pi-item[hidden] { display: list-item !important; }
+    </style>
+  </noscript>
+</nav>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-post-index]").forEach((root) => {
+    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-pi-item]"));
+    const size = parseInt(root.dataset.pageSize || "10", 10);
+    const pages = Math.ceil(items.length / size);
+    if (pages <= 1) return;
+    let page = Math.min(parseInt(root.dataset.initialPage || "0", 10), pages - 1);
+    const pager = root.querySelector<HTMLElement>("[data-pi-pager]");
+    const pagesEl = root.querySelector<HTMLElement>("[data-pi-pages]");
+    const prev = root.querySelector<HTMLButtonElement>("[data-pi-prev]");
+    const next = root.querySelector<HTMLButtonElement>("[data-pi-next]");
+    function render() {
+      items.forEach((el, i) => {
+        el.hidden = Math.floor(i / size) !== page;
+      });
+      if (pagesEl) {
+        pagesEl.replaceChildren();
+        for (let p = 0; p < pages; p++) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pi-page" + (p === page ? " is-active" : "");
+          b.textContent = String(p + 1);
+          b.setAttribute("aria-label", `${p + 1}페이지`);
+          if (p === page) b.setAttribute("aria-current", "page");
+          b.addEventListener("click", () => {
+            page = p;
+            render();
+          });
+          pagesEl.appendChild(b);
+        }
+      }
+      if (prev) prev.disabled = page === 0;
+      if (next) next.disabled = page === pages - 1;
+    }
+    if (pager) pager.hidden = false;
+    prev?.addEventListener("click", () => {
+      if (page > 0) {
+        page--;
+        render();
+      }
+    });
+    next?.addEventListener("click", () => {
+      if (page < pages - 1) {
+        page++;
+        render();
+      }
+    });
+    render();
+  });
+</script>
